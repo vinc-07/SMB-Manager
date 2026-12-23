@@ -1,6 +1,6 @@
 # About
 >This is a menu bar tool for managing SMB volume in macos.<br/>
-And the code is almost generate by Gemini.<br/>
+The code is genarate by qwen4 35b-a3b as a local AI test<br/>
 You can easily check all the SMB volume connected to your device and disconnect it.<br/>
 
 # Functionality

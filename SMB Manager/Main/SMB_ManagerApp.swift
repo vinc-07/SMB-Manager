@@ -6,9 +6,9 @@ struct SMB_ManagerApp: App {
 	
 	// 讀取語系設定 ("zh-Hant" 或 "en")
 	@AppStorage("selectedLanguage") private var selectedLanguage: String = "zh-Hant"
-		
+	
 	// 建立一個方便內部呼叫的閉包，減少程式碼長度
-	private func local(_ key: String) -> String {
+	private func local(_ key: LanguageKey) -> String {
 		MenuLocalization.text(for: key, lang: selectedLanguage)
 	}
 	
@@ -22,7 +22,7 @@ struct SMB_ManagerApp: App {
 				Button(action: {
 					WindowManager.shared.showAddConnection(manager: manager)
 				}) {
-					Label(local("addConnection"), systemImage: "plus.circle")
+					Label(local(.addConnection), systemImage: "plus.circle")
 				}
 				
 				Divider()
@@ -30,11 +30,11 @@ struct SMB_ManagerApp: App {
 				// ==========================================
 				// 功能 2：常用清單 (直接呈現於第一層)
 				// ==========================================
-				Text(local("favorites"))
+				Text(local(.favorites))
 					.font(.headline)
 				
 				if manager.favoriteList.isEmpty {
-					Button(local("noFavorites")) {}
+					Button(local(.noFavorites)) {}
 						.disabled(true)
 				} else {
 					ForEach(manager.favoriteList) { item in
@@ -61,33 +61,33 @@ struct SMB_ManagerApp: App {
 				// ==========================================
 				// 功能 3：當前連線清單 (直接呈現於第一層，雙行顯示，隱藏帳密)
 				// ==========================================
-				Text(local("currentConnections"))
+				Text(local(.currentConnections))
 					.font(.headline)
-
+				
 				let filteredConnections = manager.connectedVolumes.filter { volURL in
 					!manager.favoriteList.contains { fav in
-						manager.getCleanURL(fav.url) == volURL
+						manager.sanitizeURL(fav.url) == volURL
 					}
 				}
-
+				
 				if filteredConnections.isEmpty {
-					Button(local("noConnections")) {}
+					Button(local(.noConnections)) {}
 						.disabled(true)
 				} else {
-					ForEach(filteredConnections, id: \.self) { volName in
-						let safeURL = manager.getSafeRemoteURL(for: volName)
-						let displayName = volName.split(separator: "/").last.map(String.init) ?? volName
+					// 修正：connectedVolumes 已在 SMBManager 下去重，這裡的 ID 不會重複
+					ForEach(filteredConnections, id: \.self) { volURL in
+						let displayName = volURL.split(separator: "/").last.map(String.init) ?? volURL
 						
 						// 第一行：主要按鈕，顯示名稱與退出的圖示，點擊觸發斷開連線
 						Button(action: {
-							manager.disconnect(remoteURL: safeURL)
+							manager.disconnect(remoteURL: volURL)
 						}) {
 							Label(displayName, systemImage: "multiply.circle")
 						}
 						
 						// 第二行：實際 URL 資訊
 						Button(action: {}) {
-							Text("\(safeURL)")
+							Text(volURL)
 								.font(.caption)
 								.foregroundColor(.secondary)
 						}
@@ -103,13 +103,13 @@ struct SMB_ManagerApp: App {
 				Button(action: {
 					WindowManager.shared.showPreferences(manager: manager)
 				}) {
-					Label(local("preferences"), systemImage: "gearshape")
+					Label(local(.preferences), systemImage: "gearshape")
 				}
 				
 				Button(action: {
 					NSApp.terminate(nil)
 				}) {
-					Label(local("quit"), systemImage: "power")
+					Label(local(.quit), systemImage: "power")
 				}
 			}
 			.labelStyle(.titleAndIcon)
